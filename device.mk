@@ -32,6 +32,10 @@ PRODUCT_COPY_FILES += \
 
 # System-side init additions: MTK vendor mounts need a restorecon pass because the
 # stock sepolicy that labelled them is not part of this build.
+# AUDIT NOTE (2026-12-20): Lineage 22.2 init.rc does not wildcard-import
+# /system/etc/init/*.rc (verified against source), so this copy alone does not
+# execute the rc. See the warning header in rootdir/etc/init.lxx521.rc and
+# README "Known limitations" for the verified fix path.
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init.lxx521.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.lxx521.rc
 

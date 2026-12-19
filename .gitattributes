@@ -1,0 +1,15 @@
+#
+# .gitattributes - line endings and binary guards for the lxx521 device tree.
+#
+# Why this file exists: the build host is Linux and the tools read these bytes
+# directly. A Windows checkout with core.autocrlf=true previously produced CRLF
+# working copies, and five files carried CRLF blobs in the repository itself.
+# CRLF is not cosmetic here: extract-files.sh's shebang line, every path in
+# proprietary-files.txt, the fstab flag column and the PRODUCT_VENDOR_PROPERTIES
+# values would all carry a trailing \r on the build host.
+#
+* text=auto eol=lf
+
+# Binary artifacts must never be renormalized, even if force-added.
+*.img binary
+*.ko binary

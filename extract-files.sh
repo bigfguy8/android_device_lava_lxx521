@@ -40,7 +40,7 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        -s|--src)   SRC="${2:-}"; shift 2 ;;
+        -s|--src)   [ -n "${2:-}" ] || { echo "extract-files: -s requires a directory argument" >&2; exit 2; }; SRC="$2"; shift 2 ;;
         --clean)    MODE="clean"; shift ;;
         --check)    MODE="check"; shift ;;
         -h|--help)  usage; exit 0 ;;

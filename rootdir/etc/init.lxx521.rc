@@ -1,6 +1,26 @@
 #
 # init.lxx521.rc - system-side init additions (installed to /system/etc/init).
 #
+# AUDIT WARNING (2026-12-20, verified against the LineageOS 22.2
+# rootdir/init.rc source): the platform init.rc imports exactly seven paths
+# and has NO wildcard import of /system/etc/init/*.rc:
+#   /init.environ.rc
+#   /system/etc/init/hw/init.usb.rc
+#   /init.${ro.hardware}.rc
+#   /vendor/etc/init/hw/init.${ro.hardware}.rc
+#   /system/etc/init/hw/init.usb.configfs.rc
+#   /system/etc/init/hw/init.${ro.zygote}.rc
+#   /system/etc/init/hw/init.boringssl.${ro.zygote}.rc
+# So this file, copied by device.mk to /system/etc/init/, is NOT executed by
+# init as the tree stands: the restorecon pass below and the /data/vendor/
+# mtklog mkdir do not run. The impact is contained only while mtk_hal stays
+# permissive (denials logged, not blocked); MTK/AEE log dumps will not be
+# written. Fix at bring-up: own the one imported vendor slot - exclude stock
+# vendor/etc/init/hw/init.mt6878.rc from the blob manifest, carry the stock
+# original under a renamed path, and ship a device wrapper at the imported
+# path that imports the original plus this file. See README "Known
+# limitations". Do not "fix" the import ordering by defining ro.vendor.rc.
+#
 # The vendor init set is carried over verbatim from stock: init.mt6878.rc plus the
 # ~90 files in /vendor/etc/init. Note that init.mt6878.rc imports
 # ${ro.vendor.rc}init.cgroup.rc and ro.vendor.rc is EMPTY on the stock build, so

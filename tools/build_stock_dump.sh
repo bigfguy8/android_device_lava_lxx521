@@ -49,9 +49,9 @@ EOF
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --firmware) FW="${2:-}"; shift 2 ;;
-        --super)    SUPER="${2:-}"; shift 2 ;;
-        --out)      OUT="${2:-}"; shift 2 ;;
+        --firmware) [ -n "${2:-}" ] || { echo "build_stock_dump: --firmware requires a directory argument" >&2; exit 2; }; FW="$2"; shift 2 ;;
+        --super)    [ -n "${2:-}" ] || { echo "build_stock_dump: --super requires an image file argument" >&2; exit 2; }; SUPER="$2"; shift 2 ;;
+        --out)      [ -n "${2:-}" ] || { echo "build_stock_dump: --out requires a directory argument" >&2; exit 2; }; OUT="$2"; shift 2 ;;
         --all)      ALL=1; shift ;;
         -h|--help)  usage; exit 0 ;;
         *)          echo "build_stock_dump: unknown argument: $1" >&2; usage >&2; exit 2 ;;
@@ -153,8 +153,15 @@ if [ -n "$SUPER" ] && [ -f "$SUPER" ]; then
     unsparse "$SUPER" "$OUT/_images/super.raw.img"
     for part in $PARTS; do
         echo "  lpunpack $part"
-        lpunpack --partition="$part" "$OUT/_images/super.raw.img" "$OUT/_images" 2>/dev/null \
-            || echo "  (super has no $part)"
+        # Do not swallow stderr: a truncated super or an unsupported lpunpack
+        # flag looks identical to "partition absent" once the message is gone,
+        # and the empty dump only surfaces three steps later in extract-files.
+        if ! lpunpack --partition="$part" "$OUT/_images/super.raw.img" "$OUT/_images" \
+                2>"$OUT/_images/.lpunpack-$part.err"; then
+            echo "  (lpunpack $part failed - the super may not carry it; tool said:)"
+            head -5 "$OUT/_images/.lpunpack-$part.err" | sed 's/^/    /'
+        fi
+        rm -f "$OUT/_images/.lpunpack-$part.err"
     done
 fi
 

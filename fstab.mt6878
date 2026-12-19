@@ -24,8 +24,9 @@ vendor_dlkm /vendor_dlkm erofs ro wait,slotselect,avb,logical,first_stage_mount
 vendor_dlkm /vendor_dlkm ext4 ro wait,slotselect,avb,logical,first_stage_mount
 odm_dlkm /odm_dlkm erofs ro wait,slotselect,avb,logical,first_stage_mount
 odm_dlkm /odm_dlkm ext4 ro wait,slotselect,avb,logical,first_stage_mount
-# system_dlkm is the one stock entry this ROM does not build: BOARD_LXX521_DYNAMIC
-# does not carry that partition, and a first-stage mount with "wait" against a
+# system_dlkm is the one stock entry this ROM does not build:
+# BOARD_LXX521_DYNAMIC_PARTITION_LIST in BoardConfig.mk does not carry that
+# partition, and a first-stage mount with "wait" against a
 # logical partition that does not exist hangs the boot. Local stock inspection
 # reported the 210 MTK drivers under /vendor/lib/modules, but this tree does not
 # package them and the actual partition/image is unconfirmed; the GKI system_dlkm

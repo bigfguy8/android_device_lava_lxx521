@@ -3,8 +3,9 @@
 Device tree for the **Lava Play Ultra 5G** (`LXX521` / `lxx521`), MediaTek MT6878
 (Dimensity 7300), targeting **LineageOS 22.x (Android 15, API 35)**.
 
-> **Status:** bring-up tree. The source tree and helpers have been syntax-checked,
-> but this tree has **not been built or flashed end-to-end** in its current state.
+> **Status:** bring-up tree. The source tree and helpers have been syntax-checked
+> and functionally tested on synthetic fixtures (2026-12-19/20 audit pass), but
+> this tree has **not been built or flashed end-to-end** in its current state.
 > See [Validation status](#validation-status) and
 > [Known limitations](#known-limitations).
 
@@ -84,6 +85,7 @@ in this repository.
 | path | purpose |
 |---|---|
 | `.gitignore` | excludes generated/prebuilt inputs, images, caches |
+| `.gitattributes` | forces LF text in repo and checkout; binary guards for images |
 | `BoardConfig.mk` | arch, GKI kernel mode switch, dynamic partitions, AVB, erofs, recovery-as-boot |
 | `AndroidProducts.mk` | lunch choices |
 | `lineage_lxx521.mk` | product identity (brand/model/name from stock), shipping API 35 |
@@ -320,6 +322,22 @@ Run these on the first boot, in order. Each proves a different layer.
 
 ## Known limitations
 
+- **`init.lxx521.rc` is not imported as placed.** Verified against the
+  LineageOS 22.2 `rootdir/init.rc`: the platform imports exactly seven paths
+  (`/init.environ.rc`, `/system/etc/init/hw/init.usb.rc`,
+  `/init.${ro.hardware}.rc`, `/vendor/etc/init/hw/init.${ro.hardware}.rc`,
+  `/system/etc/init/hw/init.usb.configfs.rc`, `/system/etc/init/hw/init.${ro.zygote}.rc`,
+  `/system/etc/init/hw/init.boringssl.${ro.zygote}.rc`) and there is no
+  wildcard import of `/system/etc/init/*.rc`. The `restorecon_recursive`
+  pass and the `/data/vendor/mtklog` mkdir in `rootdir/etc/init.lxx521.rc`
+  therefore do not run on a build as-is. The impact is contained only while
+  `mtk_hal` stays permissive (denials logged, not blocked); MTK/AEE log
+  dumps will not be written. Fix at bring-up: exclude stock
+  `vendor/etc/init/hw/init.mt6878.rc` from the blob manifest, carry the
+  stock original under a renamed path, and ship a device wrapper at the
+  imported path that imports the original plus `init.lxx521.rc`. First-boot
+  check: `adb shell ls /data/vendor/mtklog` — missing means the wrapper fix
+  is required.
 - **SELinux is permissive for one domain.** Stock ships precompiled policy
   (`precompiled_sepolicy` / `vendor_sepolicy.cil`), not sources, so the ~40 MTK
   domains cannot be rebuilt. MTK services run in permissive `mtk_hal`; denials
@@ -377,6 +395,7 @@ Run these on the first boot, in order. Each proves a different layer.
 | `/data` will not mount | fstab metadata-encryption mismatch | compare with stock `fstab.mt6878` |
 | `avc: denied` flood, boot ok | permissive `mtk_hal` doing its job | expected; split the domain per HAL |
 | duplicate `PRODUCT_COPY_FILES` on a permissions XML | AOSP copy plus stock `.prebuilt.xml` | this tree copies none - check for a local edit |
+| `/data/vendor/mtklog` missing after boot, AEE dumps never written | Lineage 22.2 init.rc does not import `/system/etc/init/*.rc` | apply the vendor-wrapper fix in Known limitations; re-check `ls /data/vendor/mtklog` |
 
 ---
 
@@ -399,6 +418,57 @@ Checked during the cleanup and module/provenance audit (read-only/static checks 
 - `extract-files.sh` and `tools/build_stock_dump.sh`: `bash -n` syntax check OK.
 - The source tree, manifest and counts were verified against the available
   local audit copy; generated artifacts were not copied into this repository.
+
+### Audit pass 2026-12-19/20 (this clean-up)
+
+Run on a Windows host against the committed tree; no LineageOS checkout,
+firmware dump or vendor blobs available.
+
+- Line endings: all 26 tracked text files were CRLF in the working tree, and
+  five files (`fstab.mt6878`, `kernel/lxx521_defconfig`,
+  `tools/toybox-applets.txt`, `vendor_props.mk`,
+  `vintf/framework_compatibility_matrix.xml`) carried CRLF blobs in the git
+  index itself. All normalized to LF; `.gitattributes` added
+  (`* text=auto eol=lf` plus binary guards); index renormalized. CRLF here
+  is not cosmetic: on a Linux checkout `extract-files.sh`'s shebang and
+  every manifest path would carry `\r`.
+- `BoardConfig.mk`: parse-time error for a missing `kernel/prebuilt/dtbo.img`,
+  symmetric with the existing `Image` check (dtbo is required in both kernel
+  modes).
+- `fstab.mt6878`: comment named `BOARD_LXX521_DYNAMIC`; the variable the
+  build reads is `BOARD_LXX521_DYNAMIC_PARTITION_LIST`. Fixed.
+- `tools/build_stock_dump.sh`: `lpunpack` stderr was swallowed
+  (`2>/dev/null`); a truncated super or unsupported flag read as "super has
+  no \<part\>" and only surfaced later as an empty dump. Errors now print.
+- `extract-files.sh` / `build_stock_dump.sh`: value-taking flags validate
+  their argument (`-s` alone used to die silently inside `shift 2` under
+  `set -e`).
+- Functional tests, 35/35 passed (synthetic fixtures):
+  - `gen_vendor_makefiles.py` over the full 2863-entry manifest: generates
+    `lxx521-vendor.mk` (2862 copy rules, namespace, toybox package) and
+    `Android.bp` (178 toybox symlinks, balanced braces); `--check` passes
+    when complete and fails on a single removed blob.
+  - `extract-files.sh` (bash, 40-entry fixture): extracts 40/40, regenerates
+    the makefiles, `--check` passes, a removed dump file is fatal and named.
+  - `bootimg_header.py` against the real stock images kept from earlier
+    bring-up (`boot.img` sha256 `433b8d88…`, `vendor_boot.img`): boot.img
+    parses as header v4 (kernel 16498955 bytes @ 4096, empty cmdline,
+    header_size 1584, signature_size 0); extraction verified by
+    payload-string offset alignment (kernel version strings land at exactly
+    file offset minus 4096); vendor_boot parses; `--check` round-trips; a
+    non-boot image exits 1 with a named error.
+  - `gpt_sizes.py`: `--printgpt` fixture produces all six size variables
+    with correct super/group sizes; `--list` works; a dump without `super`
+    is fatal.
+- Static checks re-run: Python AST parse OK (3 tools); both XML files
+  well-formed; `bash -n` OK on both shell scripts; manifest = 2863 unique
+  valid `vendor/` paths, no `.ko`, no duplicates; 178 unique toybox
+  applets; defconfig claims confirmed (`CONFIG_MODVERSIONS=y`,
+  `CONFIG_MODULE_SIG_ALL=y`; `CONFIG_MODULE_SIG_FORCE` and
+  `CONFIG_ARCH_MEDIATEK` absent); index modes verified (5 files 100755,
+  rest 100644).
+- `init.lxx521.rc` import question settled against LineageOS 22.2 source —
+  see the first Known limitation.
 
 **Not verified here:**
 

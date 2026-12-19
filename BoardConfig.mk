@@ -84,6 +84,13 @@ endif
 # Only dtbo.img is needed: with header v4 the base DTB lives in the bootloader /
 # vendor_boot, and the appended overlay set is carried in dtbo.
 BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/kernel/prebuilt/dtbo.img
+# dtbo is required in BOTH kernel modes (mode B builds the Image from source but
+# still ships the stock DTBO), so this check is unconditional - symmetric with
+# the Image check above, and it fires at lunch instead of deep inside the
+# image build with a bare "file not found".
+ifeq ($(wildcard $(BOARD_PREBUILT_DTBOIMAGE)),)
+$(error Missing prebuilt DTBO $(BOARD_PREBUILT_DTBOIMAGE). Dump it from the stock device: adb exec-out dd if=/dev/block/by-name/dtbo_a of=kernel/prebuilt/dtbo.img)
+endif
 
 # ----------------------------------------------------------------- partitions
 # Sizes exist only in the GPT. They cannot be read unprivileged from the running
