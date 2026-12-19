@@ -1,0 +1,30 @@
+#
+# init.lxx521.rc - system-side init additions (installed to /system/etc/init).
+#
+# The vendor init set is carried over verbatim from stock: init.mt6878.rc plus the
+# ~90 files in /vendor/etc/init. Note that init.mt6878.rc imports
+# ${ro.vendor.rc}init.cgroup.rc and ro.vendor.rc is EMPTY on the stock build, so
+# those imports resolve relative to /vendor/etc/init/hw. Do not define ro.vendor.rc.
+#
+
+on early-init
+    # Stock early-init ordering is owned by init.mt6878.rc; nothing to add here.
+
+on post-fs-data
+    # The stock vendor sepolicy is not part of this build, so the labels it put on
+    # the MTK nvram/persist/protect mounts no longer exist. Relabel before
+    # nvram_daemon, md_monitor and the modem firmware loader touch them.
+    restorecon_recursive /mnt/vendor/persist
+    restorecon_recursive /mnt/vendor/nvdata
+    restorecon_recursive /mnt/vendor/nvcfg
+    restorecon_recursive /mnt/vendor/protect_f
+    restorecon_recursive /mnt/vendor/protect_s
+
+    # MTK logging daemons expect this before aee_aedv64_v2 starts writing dumps.
+    mkdir /data/vendor/mtklog 0770 system log
+    mkdir /data/vendor/ramdump 0770 system system
+
+on property:sys.boot_completed=1
+    # aee/aed keeps a 4-slot ring (persist.vendor.aee.db.count=4); leave stock
+    # behaviour alone, only make sure the log dir is writable after first boot.
+    chmod 0770 /data/vendor/mtklog

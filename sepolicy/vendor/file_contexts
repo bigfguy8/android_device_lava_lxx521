@@ -1,0 +1,22 @@
+#
+# file_contexts - vendor policy for lxx521
+#
+# Only MTK-namespace binaries are labelled here. AOSP-named HAL services that MTK
+# merely re-suffixed (composer@3.2, drm clearkey, sensors multihal, wifi-lazy) are
+# left to platform policy: re-labelling a path the platform already owns is a hard
+# build error ("duplicate entry"). If one of those services fails to start, add a
+# single line here and a matching entry in service_contexts.
+#
+
+# --- MTK HAL daemons -------------------------------------------------------
+/vendor/bin/hw/vendor\.mediatek\.hardware[^/]*           u:object_r:mtk_hal_exec:s0
+/vendor/bin/hw/camerahalserver                           u:object_r:mtk_hal_exec:s0
+/vendor/bin/hw/mtkfusionrild                             u:object_r:mtk_hal_exec:s0
+/vendor/bin/hw/arm\.mali\.platform-service\.mediatek[^/]* u:object_r:mtk_hal_exec:s0
+/vendor/bin/hw/mt6878(/.*)?                              u:object_r:mtk_hal_exec:s0
+
+# --- MTK helper daemons that are exec'd, not services ---------------------
+/vendor/bin/aee_aedv64_v2                                u:object_r:mtk_hal_exec:s0
+/vendor/bin/aee_dumpstatev_v2                            u:object_r:mtk_hal_exec:s0
+/vendor/bin/aeev_v2                                      u:object_r:mtk_hal_exec:s0
+/vendor/bin/mtklog(/.*)?                                 u:object_r:mtk_hal_exec:s0

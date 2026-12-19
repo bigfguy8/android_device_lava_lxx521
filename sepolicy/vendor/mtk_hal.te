@@ -1,0 +1,43 @@
+#
+# mtk_hal.te - single permissive domain for the carried-over MTK vendor services.
+#
+# Rationale: the stock vendor image ships precompiled vendor_sepolicy.cil, not the
+# .te sources, so the original per-service domains (hal_mtkpower_default,
+# hal_nvram_default, ...) cannot be rebuilt. Everything MTK starts lives in
+# mtk_hal while the port is stabilised; split it per HAL once the denial log is
+# clean. `permissive` keeps every access logged but not blocked.
+#
+
+type mtk_hal, domain;
+type mtk_hal_exec, exec_type, vendor_file_type, file_type;
+
+# Service objects the MTK daemons publish on servicemanager. A domain type may
+# not be used as a service type, so this is declared separately; the catch-all
+# rule in service_contexts maps every vendor service name onto it.
+type mtk_hal_service, service_manager_type;
+
+init_daemon_domain(mtk_hal)
+permissive mtk_hal;
+
+# Entry point and vendor data
+allow mtk_hal mtk_hal_exec:file { execute execute_no_trans entrypoint open read };
+allow mtk_hal vendor_file:dir r_dir_perms;
+allow mtk_hal vendor_file:file r_file_perms;
+allow mtk_hal vendor_file:lnk_file read;
+
+# Registering with servicemanager / hwservicemanager.
+allow mtk_hal mtk_hal_service:service_manager { add find };
+
+# Process basics - permissive covers the rest, these keep the log readable.
+allow mtk_hal self:process fork;
+allow mtk_hal self:capability { net_admin net_raw sys_admin sys_module };
+
+# MTK HALs talk to the framework over hwbinder/vndbinder and to each other over
+# binder; the platform attribute macros pull in the correct socket rules.
+hwbinder_use(mtk_hal)
+vndbinder_use(mtk_hal)
+binder_use(mtk_hal)
+
+# Sysfs knobs the MTK HALs poke (thermal, duraspeed, display PQ, charger).
+allow mtk_hal sysfs:file rw_file_perms;
+allow mtk_hal proc:file r_file_perms;

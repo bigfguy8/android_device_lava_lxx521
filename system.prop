@@ -1,0 +1,27 @@
+# system.prop - Lava Play Ultra 5G (lxx521)
+#
+# Display pipeline values are copied from the stock system/build.prop surface:
+# 1080x2400, 120 Hz peak (mode 1) with 60 Hz as the alternative rate,
+# density 480, HDR types 2/3/4, brightness range 0.0275..1.0.
+
+ro.sf.lcd_density=480
+
+ro.surface_flinger.has_wide_color_display=true
+ro.surface_flinger.use_content_detection_for_refresh_rate=true
+ro.surface_flinger.game_default_frame_rate_override=120
+ro.surface_flinger.primary_display_orientation=ORIENTATION_0
+ro.surface_flinger.protected_contents=true
+ro.surface_flinger.support_kernel_idle_timer=true
+ro.surface_flinger.set_idle_timer_ms=3000
+ro.surface_flinger.set_touch_timer_ms=4000
+ro.surface_flinger.set_display_power_timer_ms=1000
+ro.surface_flinger.max_frame_buffer_acquired_buffers=4
+ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
+ro.surface_flinger.uclamp.min=160
+
+# Mali G615 on MTK uses the vendor EGL loader; leave HWUI on GLES (stock has
+# ro.hwui.use_vulkan empty, i.e. disabled).
+ro.hwui.use_vulkan=
+
+# 16 KB page-size capable userspace (ro.product.cpu.pagesize.max=16384).
+ro.product.cpu.pagesize.max=16384

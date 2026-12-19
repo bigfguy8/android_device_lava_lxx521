@@ -1,0 +1,21 @@
+#
+# Stock kernel command line for lxx521.
+#
+# This file is read by BoardConfig.mk:
+#   BOARD_KERNEL_CMDLINE := $(strip $(shell grep -hv '^[[:space:]]*#' board/kernel_cmdline.txt))
+# so comment lines are ignored and everything else is passed to mkbootimg.
+#
+# It ships empty on purpose. The device runs a GKI kernel (6.1.115-android14-11)
+# and MTK passes its boot parameters through the DTB chosen node and the
+# bootloader, not through the boot image header: the stock cmdline could not be
+# read from the running ROM (/proc/cmdline is SELinux-denied to shell) and is
+# therefore unknown rather than simply unset.
+#
+# Populate it from the stock boot.img before the first build:
+#
+#   tools/bootimg_header.py --image boot.img --out board/kernel_cmdline.txt
+#
+# That rewrites this file with the real header values and a provenance header.
+# Do not hand-write a cmdline from another MTK device: bootopt (e.g.
+# "bootopt=64S3,32N2,64N2") is platform- and LK-version specific, and a wrong
+# value changes the CPU cluster setup before init ever runs.

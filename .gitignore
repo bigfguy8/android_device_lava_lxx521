@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# Generated / extracted, never committed
+# ---------------------------------------------------------------------------
+
+# Partition sizes derived from this unit's GPT (tools/gpt_sizes.py)
+board/partition_sizes.mk
+
+# Stock kernel + DTBO, extracted from boot.img / dtbo_a (tools/bootimg_header.py)
+kernel/prebuilt/Image
+kernel/prebuilt/*.img
+kernel/prebuilt/dtb/
+
+# Anything a dump tool drops in
+*.img
+*.raw
+
+# ---------------------------------------------------------------------------
+# Not in this repository at all
+# ---------------------------------------------------------------------------
+# The blob tree lives in the vendor repo (vendor/lava/lxx521), normally a symlink
+# to a separate git repository created by extract-files.sh. Its .gitignore must
+# carry:
+#     proprietary/
+#     lxx521-vendor.mk
+#     Android.bp
+# because all three are generated from the stock firmware.
+
+# ---------------------------------------------------------------------------
+# Tooling noise
+# ---------------------------------------------------------------------------
+__pycache__/
+*.pyc
+.DS_Store

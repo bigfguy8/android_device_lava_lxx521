@@ -1,0 +1,26 @@
+#
+# service_contexts - every vendor service started from /vendor/etc/init gets the
+# permissive mtk_hal domain during bring-up.
+#
+# This is deliberate: the stock vendor_sepolicy.cil (which defined ~40 individual
+# MTK domains) is not source, so the individual type names cannot be reproduced.
+# One permissive domain keeps all HALs running while denials are collected, and is
+# then split per service as the policy is tightened.
+#
+# The value is a service type, never a domain type: mtk_hal_service is declared
+# in mtk_hal.te as service_manager_type. A domain type here fails the policy build.
+#
+# If the build reports a duplicate key (a platform context file already maps the
+# service), delete the specific lines at the bottom and keep the catch-all.
+
+(.*)    u:object_r:mtk_hal_service:s0
+
+# Hardening starting point - uncomment service by service once its domain exists,
+# and move the matching line out of the catch-all.
+#vendor.mediatek.hardware.aee.IAee/default                    u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.aee@1.1::IAee/default               u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.mmagent.IMmAgent/default            u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.mmlpq.IMmlpq/default                u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.mtkpower.IMtkPower/default          u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.nvram.INvram/default                u:object_r:mtk_hal_service:s0
+#vendor.mediatek.hardware.pq.IPq/default                      u:object_r:mtk_hal_service:s0
