@@ -1,11 +1,11 @@
 #
 # mtk_hal.te - single permissive domain for the carried-over MTK vendor services.
 #
-# Rationale: the stock vendor image ships precompiled vendor_sepolicy.cil, not the
-# .te sources, so the original per-service domains (hal_mtkpower_default,
-# hal_nvram_default, ...) cannot be rebuilt. Everything MTK starts lives in
-# mtk_hal while the port is stabilised; split it per HAL once the denial log is
-# clean. `permissive` keeps every access logged but not blocked.
+# Rationale: the stock vendor image ships precompiled vendor_sepolicy.cil, not
+# the .te sources, so the stock policy's per-service MTK domains cannot be
+# rebuilt from this tree. Everything MTK starts lives in mtk_hal while the port
+# is stabilised; split it per HAL once the denial log is clean. `permissive`
+# keeps every access logged but not blocked.
 #
 
 type mtk_hal, domain;

@@ -5,8 +5,8 @@
 #   BOARD_KERNEL_CMDLINE := $(strip $(shell grep -hv '^[[:space:]]*#' board/kernel_cmdline.txt))
 # so comment lines are ignored and everything else is passed to mkbootimg.
 #
-# It ships empty on purpose. The device runs a GKI kernel (6.1.115-android14-11)
-# and MTK passes its boot parameters through the DTB chosen node and the
+# It ships empty on purpose. The device runs a GKI kernel (version: your unit's
+# `uname -r`) and MTK passes its boot parameters through the DTB chosen node and the
 # bootloader, not through the boot image header: the stock cmdline could not be
 # read from the running ROM (/proc/cmdline is SELinux-denied to shell) and is
 # therefore unknown rather than simply unset.

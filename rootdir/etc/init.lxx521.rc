@@ -21,10 +21,11 @@
 # path that imports the original plus this file. See README "Known
 # limitations". Do not "fix" the import ordering by defining ro.vendor.rc.
 #
-# The vendor init set is carried over verbatim from stock: init.mt6878.rc plus the
-# ~90 files in /vendor/etc/init. Note that init.mt6878.rc imports
-# ${ro.vendor.rc}init.cgroup.rc and ro.vendor.rc is EMPTY on the stock build, so
-# those imports resolve relative to /vendor/etc/init/hw. Do not define ro.vendor.rc.
+# The vendor init set is carried over verbatim from the builder's own stock
+# extraction: init.mt6878.rc plus the ~90 files in /vendor/etc/init. Note that
+# init.mt6878.rc imports ${ro.vendor.rc}init.cgroup.rc; on stock builds
+# ro.vendor.rc is unset, so those imports resolve relative to /vendor/etc/init/hw.
+# Verify with `getprop ro.vendor.rc` on your unit before defining it.
 #
 
 on early-init

@@ -15,9 +15,9 @@ on fs
     mount_all /vendor/etc/fstab.mt6878 --early
 
 on late-fs
-    # Module payload/location is unconfirmed and not packaged by this tree (local
-    # inspection reported 210 MTK modules; see README). Recovery needs only the
-    # storage and input stack, so no module load is forced here.
+    # The stock kernel-module payload and its location are firmware-specific and
+    # not packaged by this tree (see README "Known limitations"). Recovery needs
+    # only the storage and input stack, so no module load is forced here.
 
 on boot
     # usb gadget defaults for adb sideload

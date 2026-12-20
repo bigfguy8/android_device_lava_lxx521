@@ -5,6 +5,21 @@
 # Partition sizes derived from this unit's GPT (tools/gpt_sizes.py)
 board/partition_sizes.mk
 
+# ---------------------------------------------------------------------------
+# Remediation: every device-specific input is generated locally from the
+# builder's own stock dump / unit, never committed (README "Build instructions")
+# ---------------------------------------------------------------------------
+board/fstab.mt6878
+board/device_identity.mk
+board/toybox-applets.txt
+board/blob-exclusions.report
+vendor_props.mk
+system.prop
+proprietary-files.txt
+overlay/frameworks/base/core/res/res/values/config.xml
+vintf/framework_compatibility_matrix.xml
+sepolicy/vendor/stock/
+
 # Stock kernel + DTBO, extracted from boot.img / dtbo_a (tools/bootimg_header.py)
 kernel/prebuilt/Image
 kernel/prebuilt/*.img

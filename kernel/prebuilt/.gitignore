@@ -1,6 +1,6 @@
 # kernel/prebuilt - populated from the stock boot.img, never committed.
 #
-# Required files (BoardConfig.mk hard-errors if Image is missing):
+# Required files (BoardConfig.mk hard-errors if missing):
 #
 #   Image       the GKI kernel, extracted from boot.img
 #   dtbo.img    the stock DTBO partition, dumped from the device
@@ -14,11 +14,10 @@
 #   adb exec-out dd if=/dev/block/by-name/dtbo_a of=dtbo.img
 #   cp dtbo.img device/lava/lxx521/kernel/prebuilt/dtbo.img
 #
-# The stock kernel is 6.1.115-android14-11-g6b18f0b574ab-ab12901745. It must be
-# this exact build: local stock inspection reported 210 vendor modules under
-# /vendor/lib/modules (packaging location is unconfirmed and not handled by this
-# tree; see README). They are signed and carry vermagic
-# "6.1.115-android14-11-g6b18f0b574ab", and with CONFIG_MODVERSIONS=y their
-# symbol CRCs are pinned to that image. Any other kernel version fails to load
-# wlan.ko, mtk_tinysys_scp.ko and friends, which presents as a boot loop in the
-# Wi-Fi/audio bring-up, not as a module error.
+# The kernel must be the exact stock build for your firmware: the vendor
+# modules are signed and pinned to it by vermagic and CONFIG_MODVERSIONS CRCs
+# (tools/bootimg_header.py reports the version and sha256 of what you extract;
+# read the module payload/location from your own stock dump - this tree does
+# not record them). Any other kernel version fails to load the Wi-Fi/audio
+# modules, which presents as a boot loop in the bring-up, not as a module
+# error.
