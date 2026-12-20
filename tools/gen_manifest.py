@@ -224,6 +224,20 @@ def main(argv=None):
     exclusions.sort()
     stock_labels = sorted(set(stock_labels))
 
+    # toybox_vendor extracted but zero applet symlinks resolved to it: the
+    # dump almost certainly lost its symlinks (archive/copy through a
+    # link-ignoring tool). gen_vendor_makefiles then falls back to copying
+    # the binary without symlinks - the build stays green but the vendor/bin
+    # applets are missing at runtime. Warn at the observation point; stay
+    # non-fatal because a vendor could legitimately ship no toybox symlinks.
+    if "vendor/bin/toybox_vendor" in blobs and not applets:
+        sys.stderr.write(
+            "gen_manifest: warning: vendor/bin/toybox_vendor is present but "
+            "no /vendor/bin symlinks resolve to it - the dump probably lost "
+            "its symlinks. The vendor image will install toybox_vendor "
+            "without its applet symlinks (vendor/bin tools missing at "
+            "runtime). Verify: find <dump>/vendor/bin -type l\n")
+
     # ---------------------------------------------------------------- outputs
     man_path = os.path.join(device, "proprietary-files.txt")
     with open(man_path, "w", encoding="utf-8", newline="\n") as fh:
